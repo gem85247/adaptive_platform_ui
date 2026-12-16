@@ -251,10 +251,18 @@ const double kDuoBarEdgeMargin = 24.0;
 /// sits below them.
 const double kDuoBarRegionGap = 11.0;
 
+/// Space the system keeps free above the title on iPhone Duo. iOS reports no
+/// top inset in the poses with a vertical bar, as the status cluster is in the
+/// strip, yet titles and bars start this far down, clear of the display's
+/// rounded corner. [AdaptiveToolbarHost] adds it to `MediaQuery.padding`, so a
+/// bar drawn in Flutter sits where the system's would.
+const double kDuoTitleTopInset = 26.0;
+
 /// Height of the band at the top of the page that holds the title on iPhone
 /// Duo. The system sets the title at the leading edge, centred 48 points
-/// below the top, with the controls in the trailing bar instead of beside it.
-const double kDuoTitleBandHeight = 70.0;
+/// below the top, with the controls in the trailing bar instead of beside it:
+/// [kDuoTitleTopInset] above a 44-point bar.
+const double kDuoTitleBandHeight = kDuoTitleTopInset + 44.0;
 
 /// What sits behind the title on iPhone Duo: content scrolling underneath is
 /// blurred and faded out towards the top, like the system's scroll edge
@@ -310,7 +318,7 @@ class DuoToolbarTitle extends StatelessWidget {
       padding: EdgeInsets.only(
         left: 20 + (onLeft ? strip : 0),
         right: onLeft ? 20 : strip + 8,
-        top: 26,
+        top: kDuoTitleTopInset,
       ),
       child: Align(
         alignment: Alignment.centerLeft,

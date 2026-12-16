@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -179,6 +180,10 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
 /// draws itself. Add that inset here, as UIKit does for a native app, so a
 /// page's SafeArea and the scaffold's body inset keep clear of the bar.
 ///
+/// In every pose with a vertical bar it also keeps [kDuoTitleTopInset] free
+/// at the top, where the system starts its titles: a bar drawn in Flutter
+/// then lines up with them and stays clear of the display's rounded corner.
+///
 /// Always builds a [MediaQuery], with the data unchanged when there is nothing
 /// to add, and is a widget of its own so the host does not depend on the whole
 /// [MediaQueryData] (every keyboard frame would rebuild the chrome).
@@ -192,13 +197,22 @@ class _BarInset extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final pose = this.pose;
+    if (pose == null) return MediaQuery(data: mq, child: child);
+    final padding = pose.reservedBySystem
+        ? mq.padding
+        : pose.addStrip(mq.padding);
     return MediaQuery(
-      data: pose == null || pose.reservedBySystem
-          ? mq
-          : mq.copyWith(
-              padding: pose.addStrip(mq.padding),
-              viewPadding: pose.addStrip(mq.viewPadding),
-            ),
+      data: mq.copyWith(
+        // The top the system keeps free above its titles, which iOS does not
+        // report here. Only in `padding`: the pose is read from a
+        // `viewPadding` with no top inset.
+        padding: padding.copyWith(
+          top: math.max(padding.top, kDuoTitleTopInset),
+        ),
+        viewPadding: pose.reservedBySystem
+            ? mq.viewPadding
+            : pose.addStrip(mq.viewPadding),
+      ),
       child: child,
     );
   }

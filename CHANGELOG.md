@@ -7,6 +7,7 @@ Changes on top of upstream, not released on pub.dev:
 * **FIX**: `AdaptiveTooltip` dismisses on a tap away, and is a hover tooltip on macOS
 * **IMPROVEMENT**: Android plugin builds with AGP 9 (built-in Kotlin)
 * **FIX**: iPhone Duo: the pages of an `AdaptiveScaffold` tab shell (a bottom bar and no app bar) kept running under the system strip on the folded cover screen and in the leading Split View pane, behind the status cluster and the vertical tab bar. They now keep out of it, as `IOS26Scaffold` pages do, and the strip is taken out of `MediaQuery.padding`, so a `SafeArea` inside a tab does not add it again
+* **FIX**: iPhone Duo: bars drawn in Flutter (a `CupertinoNavigationBar`, a page's own header) sat at the very top of the window in the poses with a vertical bar, against the display's rounded corner, because iOS reports no top inset there. `AdaptiveToolbarHost` now gives its pages the 26 points the system keeps free above its titles (`kDuoTitleTopInset`) in `MediaQuery.padding`, so those bars line up with the system's, and `IOS26Scaffold`, whose title band already holds that space, does not add it a second time
 
 ## [Unreleased]
 * **FIX**: iPhone Duo: a detail pane built inside the tab scaffold (a two-pane layout, nothing pushed) kept the tab bar hidden once it became the chrome owner, because the owner lookup only recognised shell routes around a nested navigator. A pane on the tab scaffold's own route now keeps the tab bar; pages pushed above the tabs still hide it (reported and diagnosed by @monster-echo, #173)

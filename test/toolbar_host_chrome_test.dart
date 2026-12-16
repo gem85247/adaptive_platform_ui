@@ -5,7 +5,12 @@ import 'package:adaptive_platform_ui/src/toolbar/hosted_duo_bar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/toolbar_blend.dart';
 import 'package:adaptive_platform_ui/src/toolbar/toolbar_chrome_scope.dart';
 import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_scaffold.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoPageRoute;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show
+        CupertinoIcons,
+        CupertinoNavigationBar,
+        CupertinoPageRoute,
+        CupertinoPageScaffold;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foldable/foldable.dart';
@@ -1080,6 +1085,7 @@ void main() {
       // Consumed, so a scaffold or SafeArea in a tab does not inset again.
       expect(padding!.right, 0);
       expect(padding!.bottom, 34);
+      expect(padding!.top, kDuoTitleTopInset);
     });
 
     testWidgets('keeps out of the bar in the leading Split View pane', (
@@ -1112,6 +1118,69 @@ void main() {
 
       expect(tester.getTopRight(bodyText).dx, 402);
       expect(padding, const EdgeInsets.only(top: 62, bottom: 34));
+    });
+  });
+
+  group('the top of a page in a Duo pose', () {
+    testWidgets('a bar drawn in Flutter lines up with the system title', (
+      tester,
+    ) async {
+      // The inner display in landscape: no top inset and no left one, so the
+      // top leading corner of the display is the 55-point rounded one.
+      useDuoLandscape(tester);
+      EdgeInsets? viewPadding;
+      await tester.pumpWidget(
+        hostedApp(
+          home: CupertinoPageScaffold(
+            navigationBar: const CupertinoNavigationBar(middle: Text('Inbox')),
+            child: Builder(
+              builder: (context) {
+                viewPadding = MediaQuery.viewPaddingOf(context);
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Centred 48 points down, where the system sets its titles.
+      expect(tester.getCenter(find.text('Inbox')).dy, closeTo(48, 0.5));
+      // The pose is still read from a view padding with no top inset.
+      expect(viewPadding!.top, 0);
+    });
+
+    testWidgets('a scaffold with a Duo title band does not add it again', (
+      tester,
+    ) async {
+      useDuoLandscape(tester);
+      EdgeInsets? padding;
+      await tester.pumpWidget(
+        hostedApp(
+          home: IOS26Scaffold(
+            title: 'Home',
+            useFixedToolbar: false,
+            children: [
+              Builder(
+                builder: (context) {
+                  padding = MediaQuery.paddingOf(context);
+                  return const SizedBox.expand();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final title = find.descendant(
+        of: find.byType(DuoToolbarTitle),
+        matching: find.text('Home'),
+      );
+      expect(tester.getCenter(title).dy, closeTo(48, 0.5));
+      // The band starts at the top and already holds the space kept free
+      // there, so the body starts right below it.
+      expect(padding!.top, kDuoTitleBandHeight);
     });
   });
 }
