@@ -1029,4 +1029,89 @@ void main() {
       expect(tester.getTopLeft(bodyText).dx, kDuoVerticalBarWidth);
     });
   });
+
+  group('the body of a tab shell', () {
+    final bodyText = find.text('body:Tabs');
+
+    /// A tab shell as apps build it: the native tab bar and no app bar, so the
+    /// body is the app's own tab switcher.
+    Widget shell({
+      SystemVerticalBarEdge? edge,
+      ValueChanged<EdgeInsets>? onPadding,
+    }) => hostedApp(
+      edge: edge,
+      home: AdaptiveScaffold(
+        bottomNavigationBar: AdaptiveBottomNavigationBar(
+          selectedIndex: 0,
+          onTap: (_) {},
+          items: const [
+            AdaptiveNavigationDestination(icon: Icons.home, label: 'Home'),
+            AdaptiveNavigationDestination(icon: Icons.info, label: 'Info'),
+          ],
+        ),
+        body: Builder(
+          builder: (context) {
+            onPadding?.call(MediaQuery.paddingOf(context));
+            return const SizedBox.expand(
+              key: ValueKey('body:Tabs'),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Text('body:Tabs'),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    testWidgets('keeps out of the strip on the folded cover display', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(466, 678);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(right: 84, bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(right: 84, bottom: 34);
+      addTearDown(tester.view.reset);
+      EdgeInsets? padding;
+      await tester.pumpWidget(shell(onPadding: (p) => padding = p));
+      await tester.pump();
+
+      expect(tester.getTopRight(bodyText).dx, 466 - 84);
+      // Consumed, so a scaffold or SafeArea in a tab does not inset again.
+      expect(padding!.right, 0);
+      expect(padding!.bottom, 34);
+    });
+
+    testWidgets('keeps out of the bar in the leading Split View pane', (
+      tester,
+    ) async {
+      useDuoPane(tester, duoLeftPane);
+      EdgeInsets? padding;
+      await tester.pumpWidget(
+        shell(edge: SystemVerticalBarEdge.left, onPadding: (p) => padding = p),
+      );
+      await tester.pump();
+
+      final body = tester.getRect(find.byKey(const ValueKey('body:Tabs')));
+      expect(body.left, kDuoVerticalBarWidth);
+      expect(body.right, duoSplitPane.width);
+      expect(padding!.left, 0);
+    });
+
+    testWidgets('outside the Duo pose the body keeps its width and insets', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(top: 62, bottom: 34);
+      addTearDown(tester.view.reset);
+      EdgeInsets? padding;
+      await tester.pumpWidget(shell(onPadding: (p) => padding = p));
+      await tester.pump();
+
+      expect(tester.getTopRight(bodyText).dx, 402);
+      expect(padding, const EdgeInsets.only(top: 62, bottom: 34));
+    });
+  });
 }

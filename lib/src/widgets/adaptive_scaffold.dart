@@ -11,6 +11,7 @@ import 'adaptive_bottom_navigation_bar.dart';
 import 'adaptive_button.dart';
 import 'native_toolbar_fade.dart';
 import 'ios26/ios26_scaffold.dart';
+import '../toolbar/duo_vertical_bar.dart';
 import '../toolbar/toolbar_chrome_scope.dart';
 import '../toolbar/toolbar_registry.dart';
 
@@ -642,7 +643,9 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                 child: PlatformInfo.isIOS26OrHigher() && useNativeBottomBar
                     ? Stack(
                         children: [
-                          widget.body ?? const SizedBox.shrink(),
+                          _DuoStripInset(
+                            child: widget.body ?? const SizedBox.shrink(),
+                          ),
                           // On iPhone Duo the fixed chrome shows the tabs at
                           // the bottom of the trailing bar instead, so the
                           // bottom bar is not built at all.
@@ -655,7 +658,9 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
                             ),
                         ],
                       )
-                    : widget.body ?? const SizedBox.shrink(),
+                    : _DuoStripInset(
+                        child: widget.body ?? const SizedBox.shrink(),
+                      ),
               ),
             ),
             // Show tab bar at bottom for non-native cases
@@ -1035,6 +1040,52 @@ class _NavigationImageIcon extends StatelessWidget {
           errorBuilder: (_, __, ___) =>
               const Icon(CupertinoIcons.person_crop_circle),
         ),
+      ),
+    );
+  }
+}
+
+/// Keeps the body of a tab shell out of the iPhone Duo's system strip, as
+/// [IOS26Scaffold] does for its own body. The strip holds the status cluster,
+/// and the fixed chrome draws the vertical bar with the tabs in it; UIKit keeps
+/// content out of it. Without this the pages of the tabs run underneath both.
+///
+/// The inset is taken from `padding` and consumed, so a scaffold or SafeArea
+/// inside a tab does not add it a second time. `viewPadding` keeps it: that is
+/// where the pose is read from.
+///
+/// Only where a host above has decided on a vertical pose, and always built
+/// the same way (insetting by nothing otherwise): the body is the app's tab
+/// switcher, and changing the tree around it as the device folds or unfolds
+/// would rebuild every tab's navigator.
+class _DuoStripInset extends StatelessWidget {
+  const _DuoStripInset({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final pose = DuoPoseScope.maybeOf(context)?.pose;
+    final onLeft = pose?.onLeft ?? false;
+    final strip = pose == null
+        ? 0.0
+        : onLeft
+        ? mq.padding.left
+        : mq.padding.right;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: onLeft ? strip : 0,
+        right: onLeft ? 0 : strip,
+      ),
+      child: MediaQuery(
+        data: mq.copyWith(
+          padding: mq.padding.copyWith(
+            left: mq.padding.left - (onLeft ? strip : 0),
+            right: mq.padding.right - (onLeft ? 0 : strip),
+          ),
+        ),
+        child: child,
       ),
     );
   }
