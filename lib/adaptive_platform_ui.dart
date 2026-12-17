@@ -43,6 +43,10 @@ export 'src/widgets/adaptive_app.dart';
 // apps with their own MaterialApp/CupertinoApp can wrap their builder)
 export 'src/toolbar/adaptive_toolbar_host.dart';
 export 'src/toolbar/toolbar_registry.dart';
+// What the fixed chrome decided for the pages below it: which parts of the
+// toolbar it draws, and on iPhone Duo the pose with the side strip.
+export 'src/toolbar/toolbar_chrome_scope.dart';
+export 'src/toolbar/duo_vertical_bar.dart' show DuoBarSide, DuoPose, DuoPoseScope;
 export 'src/widgets/adaptive_app_bar.dart';
 export 'src/widgets/adaptive_app_bar_action.dart';
 export 'src/widgets/native_toolbar_fade.dart';
