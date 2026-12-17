@@ -1182,5 +1182,55 @@ void main() {
       // there, so the body starts right below it.
       expect(padding!.top, kDuoTitleBandHeight);
     });
+
+    /// A title too long for any band, so it runs to the band's trailing edge.
+    const longTitle =
+        'A title long enough to run past the trailing edge of any title band';
+    Finder bandTitle() => find.descendant(
+      of: find.byType(DuoToolbarTitle),
+      matching: find.text(longTitle),
+    );
+    Widget ownBand() => const IOS26Scaffold(
+      title: longTitle,
+      useFixedToolbar: false,
+      children: [SizedBox.expand()],
+    );
+
+    testWidgets('the band of a page across the window keeps the strip free', (
+      tester,
+    ) async {
+      useDuoLandscape(tester);
+      await tester.pumpWidget(hostedApp(home: ownBand()));
+      await tester.pump();
+
+      expect(tester.getTopRight(bandTitle()).dx, duoLandscape.width - 84 - 8);
+    });
+
+    testWidgets('the band of a page in a tab keeps no room for the strip', (
+      tester,
+    ) async {
+      // The tab shell already keeps its pages clear of the strip.
+      useDuoLandscape(tester);
+      await tester.pumpWidget(
+        hostedApp(
+          home: AdaptiveScaffold(
+            bottomNavigationBar: AdaptiveBottomNavigationBar(
+              selectedIndex: 0,
+              onTap: (_) {},
+              items: const [
+                AdaptiveNavigationDestination(icon: Icons.home, label: 'Home'),
+                AdaptiveNavigationDestination(icon: Icons.info, label: 'Info'),
+              ],
+            ),
+            body: ownBand(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final band = tester.getRect(find.byType(DuoToolbarTitle));
+      expect(band.right, duoLandscape.width - 84);
+      expect(tester.getTopRight(bandTitle()).dx, band.right - 20);
+    });
   });
 }
