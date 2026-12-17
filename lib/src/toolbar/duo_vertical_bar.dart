@@ -302,22 +302,34 @@ class DuoTitleBackdrop extends StatelessWidget {
 /// The page title as iPhone Duo shows it: at the leading edge rather than
 /// centred, because the navigation controls live in the trailing bar.
 class DuoToolbarTitle extends StatelessWidget {
-  const DuoToolbarTitle({super.key, this.title, this.titleWidget});
+  const DuoToolbarTitle({
+    super.key,
+    this.title,
+    this.titleWidget,
+    this.stripOverlap,
+  });
 
   final String? title;
 
   /// Replaces [title] (a custom widget, or a title with a subtitle).
   final Widget? titleWidget;
 
+  /// How far the band reaches into the strip. By default the strip's whole
+  /// width, for a band across the window; 0 for the band of a page that is
+  /// already kept clear of the strip, such as a page inside a tab shell,
+  /// which would otherwise keep the strip's width free a second time.
+  final double? stripOverlap;
+
   @override
   Widget build(BuildContext context) {
     final pose = DuoPoseScope.of(context);
-    final strip = pose?.stripWidth ?? 0;
+    final strip = stripOverlap ?? pose?.stripWidth ?? 0;
     final onLeft = pose?.onLeft ?? false;
     return Padding(
       padding: EdgeInsets.only(
         left: 20 + (onLeft ? strip : 0),
-        right: onLeft ? 20 : strip + 8,
+        // Clear of the strip, the same margin as at the leading edge.
+        right: onLeft ? 20 : (strip > 0 ? strip + 8 : 20),
         top: kDuoTitleTopInset,
       ),
       child: Align(

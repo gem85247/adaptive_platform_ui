@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:foldable/foldable.dart';
+
 import '../../platform/platform_info.dart';
 import '../../platform/system_vertical_bar.dart';
 import '../../style/sf_symbol.dart';
@@ -213,9 +214,7 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
         final isRtl = Directionality.of(context) == TextDirection.rtl;
         final backButton = Container(
           // 62px accounts for the iPadOS system window toolbar width in windowed mode
-          margin: EdgeInsetsDirectional.only(
-            start: _getIsWindowed() ? 62 : 0,
-          ),
+          margin: EdgeInsetsDirectional.only(start: _getIsWindowed() ? 62 : 0),
           height: 38,
           width: 38,
           child: AdaptiveButton.sfSymbol(
@@ -412,6 +411,9 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
                       DuoToolbarTitle(
                         title: widget.title,
                         titleWidget: widget.titleWidget,
+                        // The band spans this scaffold, which reaches into
+                        // the strip only as far as the inset it still has.
+                        stripOverlap: trailingInset,
                       ),
                     ],
                   )
