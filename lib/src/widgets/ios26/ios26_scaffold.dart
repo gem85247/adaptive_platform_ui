@@ -372,7 +372,11 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
         child: MediaQuery(
           data: mq.copyWith(
             padding: mq.padding.copyWith(
-              top: mq.padding.top + topInset,
+              // On iPhone Duo the title band starts at the top of the window
+              // and holds the space the host keeps free above the title.
+              top: duoVerticalPose && showTopToolbar
+                  ? topInset
+                  : mq.padding.top + topInset,
               left: mq.padding.left - (barOnLeft ? trailingInset : 0),
               right: mq.padding.right - (barOnLeft ? 0 : trailingInset),
             ),
